@@ -8,7 +8,7 @@ server.on('close',()=>clearInterval(heartbeat))
 sockets.on('connection',(socket,req)=>{
 socket.on('error',()=>socket.terminate())
 socket.on('pong',()=>{socket.alive=true})
-socket.mode=new URL(req.url,'http://api').searchParams.get('mode')==='real'?'real':'demo'
+socket.mode=new URLSearchParams(req.url.split('?')[1]).get('mode')==='real'?'real':'demo'
 socket.send(JSON.stringify(get(socket.mode)))
 })
 return (mode,data)=>{
