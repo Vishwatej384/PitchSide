@@ -6,6 +6,7 @@ export function merge(batches, now = Date.now()) {
   const unique = new Map();
   for (const games of batches)
     for (const m of games) {
+      if (m.status === "Upcoming" && Date.parse(m.start) <= now) continue;
       const existing = unique.get(m.id);
       if (
         existing &&

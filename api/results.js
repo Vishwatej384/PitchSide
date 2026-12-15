@@ -1,3 +1,4 @@
+import { cards, inningsCard, teamCard, tourSchedule } from "./scorecards.js";
 import { unzipSync, strFromU8 } from "fflate";
 import { FootballProvider } from "./football.js";
 const day = 86400000;
@@ -38,6 +39,7 @@ export function scoreboard(data, sport) {
         score,
         events: [],
         source: "ESPN",
+        card: state === "Upcoming" ? undefined : teamCard(teams, c),
         venue: c.venue?.fullName,
         detail: status.detail,
       },
@@ -106,12 +108,23 @@ async function archive() {
     filter: (f) =>
       /^\d+\.json$/.test(f.name) && (size += f.originalSize) < 32000000,
   });
-  return Object.entries(files)
+  const games = Object.entries(files)
     .flatMap(([name, b]) =>
       cricket(JSON.parse(strFromU8(b)), name.split(".")[0]),
     )
     .sort((a, b) => b.start.localeCompare(a.start))
     .slice(0, 40);
+  if (!games.length) throw Error("Empty archive");
+  const next = games.map((m) => {
+    const data = JSON.parse(strFromU8(files[m.id.slice(8) + ".json"]));
+    return [
+      m.id,
+      data.innings.map((i) => inningsCard(i, data.info.balls_per_over)),
+    ];
+  });
+  cards.clear();
+  for (const [id, card] of next) cards.set(id, card);
+  return games;
 }
 export function recent(xml) {
   const date = new Date(xml.match(/<pubDate>(.*?)<\/pubDate>/)?.[1]);
@@ -148,6 +161,18 @@ export function sources() {
   const list = [
     ["archive", 360, archive],
     [
+      "international",
+      180,
+      async () =>
+        tourSchedule(
+          await (
+            await download(
+              "https://www.cricbuzz.com/cricket-schedule/upcoming-series/international",
+            )
+          ).text(),
+        ),
+    ],
+    [
       "rss",
       3,
       async () =>
@@ -164,7 +189,7 @@ export function sources() {
     ["Basketball", "basketball/nba"],
     ["Field hockey", "field-hockey/womens-college-field-hockey"],
   ]) {
-    for (const days of [0, 1, 2]) {
+    for (const days of [0, 1, 2, -1, -2, -3, -4, -5]) {
       const url =
         "https://site.api.espn.com/apis/site/v2/sports/" + path + "/scoreboard";
       list.push([

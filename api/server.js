@@ -1,3 +1,4 @@
+import { cards } from "./scorecards.js";
 import { existsSync } from "node:fs";
 import sirv from "sirv";
 import { accounts } from "./accounts.js";
@@ -23,6 +24,14 @@ const server = createServer((req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   const path = req.url.split("?")[0];
+  if (path.startsWith("/scorecard/")) {
+    const card = cards.get(path.slice(11));
+    res.writeHead(card ? 200 : 404, {
+      "Content-Type": "application/json",
+      "Cache-Control": card ? "private, max-age=3600" : "no-store",
+    });
+    return res.end(JSON.stringify(card || null));
+  }
   if (path.startsWith("/account/")) {
     if (!allowed(req.headers.origin)) {
       res.writeHead(403);
