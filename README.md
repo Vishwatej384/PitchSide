@@ -1,14 +1,26 @@
 # PitchSide
 
-A football scoreboard built with React, Vite, Node 24 and WebSockets. Demo mode works without accounts, API keys or a database.
+A multi-sport scoreboard built with React, Vite, Node 24 and WebSockets. Demo mode works without accounts, API keys or a database.
 
 ## Run locally
 
-Run `npm ci`, then `npm start` and `npm run dev` in separate terminals. Open http://127.0.0.1:5173. Run `npm test` for the Node suite and `npm run build` for a static build.
+Install Node.js 24 and Git, then run the following in a terminal.
+
+```sh
+git clone https://github.com/Vishwatej384/PitchSide.git
+cd PitchSide
+npm ci
+npm run play
+```
+
+For an existing checkout, run `git pull --ff-only` instead of cloning. Leave the terminal open. Press Ctrl+C to stop the site and API. For separate processes use `npm start` and `npm run dev` in two terminals.
+
+In Demo mode, choose Football for historical replays or Cricket, Basketball and Field hockey for simulated finishes. Cricket starts with 18 balls remaining. The second team is chasing. Scores show runs/wickets. The digit after the decimal counts balls in the current over. Enable alerts for boundaries and wickets, basketball points or goals. These simulations are fictional and make no external requests. Turning off Demo mode selects real football only.
+ Open http://127.0.0.1:5173. Run `npm test` for the Node suite and `npm run build` for a static build.
 
 Select a fixture to see its goals. Stars save fixtures in this browser. Turn on Goal alerts to get in-page updates and optionally allow desktop notifications. Keep the page open. Alerts follow match IDs across replay loops. Preferences stay on this device.
 
-Each two seconds advances one football minute. Six World Cup matches loop every 320 seconds on a shared wall clock. The data in api/records.js is a manual transcription of historical goal sequences with synthetic offsets and a common end after minute 94. No video, breaks or exact stoppage-time simulation is included.
+In football replays, every two seconds advances one football minute. Six World Cup matches loop every 320 seconds on a shared wall clock. The data in api/records.js is a manual transcription of historical goal sequences with synthetic offsets and a common end after minute 94. No video, breaks or exact stoppage-time simulation is included.
 
 ## Deploy for free
 
