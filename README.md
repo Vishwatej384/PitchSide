@@ -20,3 +20,11 @@ Use personal, noncommercial Vercel Hobby and free plans only. Keep paid upgrades
 4. Optionally add the server secrets below in Render. Never commit .env files. The demo is the initial setting for new browsers.
 
 Render free services can sleep after idle periods. The first request may take a minute or longer. The API worker pauses with the process. Reconnects back off to 15 seconds and try HTTP snapshots. Replays resume at the current wall-clock position. Missed notifications are not queued. A free monitor can GET /health for HTTP 200 and JSON status ok. This checks process availability only. Frequent probes can consume free hours or prevent sleep.
+
+## Optional real data
+
+Copy .env.example to .env locally. Set FOOTBALL_TOKEN to a football-data.org free API token. The free plan has delayed scores, 12 competitions and a 10 requests/minute limit. One worker requests today's UTC matches once per minute across available competitions. No per-viewer provider calls. The real view labels delayed data and shows the last successful update. Scorer details are demo-only.
+
+Set DATABASE_URL to a Neon Free pooled Postgres URL with TLS and table creation rights. The server creates pitchside_feed and upserts one latest snapshot. Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN from Upstash Free. Both storage services are optional.
+
+The single process fans out one JSON batch per feed update through an in-memory publisher. No Redis subscriptions, polling from clients to Redis or demo storage writes. The normal Redis load is one startup GET and at most 1,440 SETs/day. A 15-second command gate limits a continuously running process to 5,760/day. Repeated restarts reset that gate. Failures open a one-hour cooldown and restore reads fall back to Neon. Live snapshots remain in memory. Run one replica only.
