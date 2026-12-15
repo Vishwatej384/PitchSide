@@ -25,7 +25,7 @@ Run `npm test` for the suite. To check the production bundle, stop the dev serve
 
 The same Render instance serves the UI, session endpoints, WebSocket and polling worker. This keeps browser cookies first-party across devices. A separate Vercel static deployment alone cannot provide login. Do not expose DATABASE_URL, FOOTBALL_TOKEN or Upstash secrets in client variables. The production server requires Postgres. Tables are created automatically. Passwords use salted scrypt. Session tokens are hashed in storage and expire after seven days. HTTPS cookies are Secure, HttpOnly and SameSite=Lax. Email ownership verification and password recovery are not implemented. Use a unique password.
 
-Free hosting may suspend idle processes or limit usage. Initial load can take a minute or longer after sleep. Polling stops while asleep and resumes on wake. A free monitor can GET /health for process status. Frequent checks may consume free hours. The feed reconnects automatically. Notifications require an open page and stay local to the device. Guest stars stay local. Signed-in stars sync on login and reload. Only IDs still covered by the current feed appear under Saved.
+Free hosting may suspend idle processes or limit usage. Initial load can take a minute or longer after sleep. Polling stops while asleep and resumes on wake. A free monitor can GET /health for process status. Frequent checks may consume free hours. The feed reconnects automatically. Notifications require an open page and stay local to the device. Guest stars stay local. Signed-in stars sync on login and reload. Saved completed matches are retrieved from the archive after leaving the current feed.
 
 ## Sources and limitations
 
@@ -36,10 +36,18 @@ Free hosting may suspend idle processes or limit usage. Initial load can take a 
 
 ## Storage and usage
 
-Run one replica. A shared scheduler fetches data independently of viewer count. Each WebSocket update batches the whole board. Optional UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN enable a startup cache read and one write per poll batch. A 15-second gate caps normal single-process usage at 5,760 commands/day and failures trigger an hour cooldown. Restarts reset the gate. Neon stores one latest snapshot and provides direct fallback reads. The account and session tables use the same TLS Postgres pool independently of Redis.
+Run one replica. A shared scheduler fetches data independently of viewer count. Each WebSocket update batches the whole board. Optional UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN enable a startup cache read and one write per poll batch. A 15-second gate caps normal single-process usage at 5,760 commands/day and failures trigger an hour cooldown. Restarts reset the gate. Neon stores the match history and one latest snapshot, and provides direct fallback reads. The account and session tables use the same TLS Postgres pool independently of Redis.
 
 ## Schedules and scorecards
 
 Select **Cricket → Upcoming** to filter the [Cricbuzz international schedule](https://www.cricbuzz.com/cricket-schedule/upcoming-series/international) by tour. Match times use the browser time zone. Calendar links open a draft one-hour start reminder. Scheduled matches leave this list at kickoff. They only receive live status when a score provider confirms play. The Live filter hides when no selected-sport matches are marked live. ESPN boards check up to five days ahead. Schedule sources refresh about every three hours and fixtures can change.
 
-Select **Cricket → Finished** and switch innings to see batting, bowling and extras calculated from Cricsheet. The server keeps the detailed cards in memory and serves them on demand at /scorecard/{match-id}. They may be temporarily unavailable while the archive reloads after a cold start. Latest reports link to ESPNcricinfo. ESPN results include quarter totals, goals and team statistics where supplied. These public feeds require no paid API key, and availability is not guaranteed.
+Select **Cricket → Finished** and switch innings to see batting, bowling and extras calculated from Cricsheet. The server keeps detailed cards in memory, saves compressed copies to the archive and serves them on demand at /scorecard/{match-id}. They may be temporarily unavailable while the archive reloads after a cold start. Latest reports link to ESPNcricinfo. ESPN results include quarter totals, goals and team statistics where supplied. These public feeds require no paid API key, and availability is not guaranteed.
+
+## Match history
+
+Choose a sport and open **History**. Search by team, competition, venue or result. Use inclusive UTC calendar dates and browse 20 matches at a time. Saved matches and historical cricket scorecards remain available after the live feed rotates.
+
+The scheduler upserts confirmed finished matches into ps_matches. Each provider ID has one row. A result correction updates that row. Demo games, live games, schedules and unconfirmed reports are excluded. There is no automatic expiration. SQLite uses history.sqlite locally. Production requires the Neon DATABASE_URL. The database initializes automatically on first use.
+
+At startup the app checks ESPN for the previous seven days including a background catch-up after the first refresh. Cricket covers up to 40 recently added two-innings results from the weekly Cricsheet feed. Long idle periods, source outages and coverage limits may leave gaps. This is an accumulating archive, not a complete historical dataset. Monitor storage and compute in the Neon console, export backups and stay within the free allowance. Deleting the Neon project deletes the history.

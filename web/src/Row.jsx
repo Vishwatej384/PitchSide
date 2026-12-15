@@ -15,6 +15,7 @@ export function Row({ match: m, select, active, saved, toggle }) {
             {m.start &&
               new Date(m.start).toLocaleDateString(undefined, {
                 month: "short",
+                year: "numeric",
                 day: "numeric",
                 timeZone: m.start.length === 10 ? "UTC" : undefined,
               }) + " · "}

@@ -807,3 +807,34 @@ td small {
 .versus .badge.flag {
   font-size: 29px;
 }
+.history,
+.pages {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.history {
+  background: #142522;
+  padding: 14px;
+  margin: 0 0 18px;
+  border-radius: 12px;
+  justify-content: space-between;
+}
+.history label {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.history input {
+  width: auto;
+  color-scheme: dark;
+}
+.history button {
+  color: var(--lime);
+  padding: 6px;
+  font-size: 13px;
+}
+.history button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

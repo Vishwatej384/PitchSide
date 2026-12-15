@@ -1,3 +1,4 @@
+import { History, useHistory } from "./History";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Search } from "lucide-react";
@@ -72,9 +73,29 @@ function Dashboard({ account, navigate }) {
   ];
   const chosen =
     current === "Upcoming" && tournaments.includes(series) ? series : "";
-  const rows = filter(matches, current, saved, query).filter(
-    (m) => !chosen || chosen === m.competition,
-  );
+  const history = useHistory({
+    tab: current,
+    sport,
+    query,
+    saved,
+    demo,
+    version: feed.matches[0]?.checked,
+  });
+  const items =
+    current === "Saved"
+      ? [
+          ...matches,
+          ...history.matches.filter(
+            (old) => !matches.some((m) => m.id === old.id),
+          ),
+        ]
+      : matches;
+  const rows =
+    current === "History"
+      ? history.matches
+      : filter(items, current, saved, query).filter(
+          (m) => !chosen || chosen === m.competition,
+        );
 
   const focus = rows.find((m) => m.id === id) || rows[0];
   return (
@@ -146,7 +167,11 @@ function Dashboard({ account, navigate }) {
             </button>
           ))}
         </div>
-        <Filters matches={matches} value={current} set={set} />
+        <Filters demo={demo} matches={matches} value={current} set={set} />
+        {current === "History" && <History view={history} />}
+        {["History", "Saved"].includes(current) && history.error && (
+          <p role="alert">History unavailable. Try again shortly.</p>
+        )}
         {current === "Upcoming" && !demo && (
           <div className="schedulebar">
             <div>
@@ -212,13 +237,17 @@ function Dashboard({ account, navigate }) {
             ))}
             {!rows.length && (
               <p>
-                {feed.online === undefined
-                  ? "Connecting to PitchSide…"
-                  : tab === "Saved"
-                    ? "Star a match to save it here."
-                    : !demo && !matches.length
-                      ? "No recent results from this source. Try another sport or check back later."
-                      : "No matching fixtures."}
+                {history.loading
+                  ? "Searching history…"
+                  : current === "History"
+                    ? "No archived matches for these filters."
+                    : feed.online === undefined
+                      ? "Connecting to PitchSide…"
+                      : tab === "Saved"
+                        ? "Star a match to save it here."
+                        : !demo && !matches.length
+                          ? "No recent results from this source. Try another sport or check back later."
+                          : "No matching fixtures."}
               </p>
             )}
           </div>
