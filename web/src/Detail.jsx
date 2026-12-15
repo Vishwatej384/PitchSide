@@ -1,3 +1,4 @@
+import { action } from "./format.js";
 import React from "react";
 import { Bell, BellRing } from "lucide-react";
 import { Team } from "./Team";
@@ -17,9 +18,17 @@ export function Detail({ match: m, alerts, toggle }) {
           </div>
           <Team match={m} side={1} />
         </div>
+        {m.summary && (
+          <div className="chase">
+            <small>
+              Target {m.target} · {m.clock}
+            </small>
+            {m.summary}
+          </div>
+        )}
         <button aria-pressed={alerts} onClick={toggle}>
-          {alerts ? <BellRing size={16} /> : <Bell size={16} />}Goal alerts{" "}
-          {alerts ? "on" : "off"}
+          {alerts ? <BellRing size={16} /> : <Bell size={16} />}
+          {action(m)} alerts {alerts ? "on" : "off"}
         </button>
       </div>
       <Timeline match={m} />

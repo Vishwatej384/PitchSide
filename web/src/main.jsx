@@ -12,13 +12,17 @@ import { filter } from "./filter";
 import "./style.css";
 function App() {
   const [demo, switchDemo] = useStored("demo", true);
+  const [sport, choose] = useStored("sport", "Football");
   const [saved, save] = useStored("saved", []);
   const [tab, set] = useState("All");
   const [query, search] = useState("");
   const [id, select] = useState();
   const alerts = useAlerts();
   const feed = useFeed(demo ? "demo" : "real", alerts.notify);
-  const rows = filter(feed.matches, tab, saved, query);
+  const matches = feed.matches.filter(
+    (m) => (m.sport || "Football") === (demo ? sport : "Football"),
+  );
+  const rows = filter(matches, tab, saved, query);
   const focus = rows.find((m) => m.id === id) || rows[0];
   return (
     <>
@@ -37,8 +41,10 @@ function App() {
             <h1>Match centre</h1>
             <p>
               {demo
-                ? "World Cup replays · 30× speed"
-                : "Data provided by football-data.org · Scores may be delayed"}{" "}
+                ? sport === "Football"
+                  ? "World Cup replays · 30× speed"
+                  : "Simulated " + sport.toLowerCase() + " · Updates every 2s"
+                : "Real football only · Other sports in Demo mode · football-data.org · Scores may be delayed"}{" "}
               {feed.updated &&
                 "· Updated " + new Date(feed.updated).toLocaleTimeString()}
             </p>
@@ -55,7 +61,31 @@ function App() {
           </label>
         </div>
         {feed.warning && <p role="status">{feed.warning}</p>}
-        <Filters matches={feed.matches} value={tab} set={set} />
+        {demo && (
+          <div className="sports" role="group" aria-label="Sport">
+            {Object.entries({
+              Football: "⚽",
+              Cricket: "🏏",
+              Basketball: "🏀",
+              "Field hockey": "🏑",
+            }).map(([name, icon]) => (
+              <button
+                key={name}
+                aria-pressed={sport === name}
+                onClick={() => {
+                  choose(name);
+                  set("All");
+                  search("");
+                  select(null);
+                }}
+              >
+                <span aria-hidden="true">{icon}</span>
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
+        <Filters matches={matches} value={tab} set={set} />
         <div className="grid">
           <div>
             {rows.map((m) => (

@@ -6,10 +6,18 @@ export function Timeline({ match: m }) {
       <h3>
         <Activity size={18} /> Match timeline
       </h3>
-      {[...m.events].reverse().map(({ minute, player, side }, i) => (
+      {[...m.events].reverse().map(({ minute, player, side, label }, i) => (
         <div className="event" key={i}>
-          <b>{minute}′</b>
-          <span>⚽</span>
+          <b>{label || minute + "′"}</b>
+          <span>
+            {m.wickets
+              ? "🏏"
+              : m.sport === "Basketball"
+                ? "🏀"
+                : m.sport
+                  ? "🏑"
+                  : "⚽"}
+          </span>
           <div>
             {player}
             <small>{side ? m.away : m.home}</small>
@@ -22,7 +30,7 @@ export function Timeline({ match: m }) {
             ? "Goal details unavailable on this feed."
             : m.status === "Upcoming"
               ? "Waiting for kick-off."
-              : "No goals yet."}
+              : "Waiting for the first event."}
         </p>
       )}
     </section>

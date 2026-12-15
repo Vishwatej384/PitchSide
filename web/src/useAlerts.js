@@ -1,3 +1,4 @@
+import { scoreline } from "./format.js";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useStored } from "./useStored";
 export function useAlerts() {
@@ -12,7 +13,12 @@ export function useAlerts() {
   const notify = useCallback((m) => {
     if (!ref.current.includes(m.id)) return;
     const message =
-      "Goal! " + m.home + " " + m.score.join(" – ") + " " + m.away;
+      (m.sport ? m.sport + " · " : "Goal! ") +
+      m.home +
+      " " +
+      scoreline(m) +
+      " " +
+      m.away;
     show(message);
     try {
       if (Notification.permission === "granted") new Notification(message);

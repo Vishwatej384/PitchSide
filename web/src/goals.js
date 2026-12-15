@@ -4,7 +4,11 @@ export function changes(before, after) {
     return (
       old &&
       old.cycle === m.cycle &&
-      m.score.some((s, i) => s > (old.score[i] ?? 0))
+      (m.wickets
+        ? m.events
+            .slice(old.events.length)
+            .some((e) => ["Four", "Six", "Wicket"].includes(e.player))
+        : m.score.some((s, i) => s > (old.score[i] ?? 0)))
     );
   });
 }

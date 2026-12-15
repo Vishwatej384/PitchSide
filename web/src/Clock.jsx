@@ -2,7 +2,9 @@ import React from "react";
 export function Clock({ match: m }) {
   if (m.status === "Live")
     return (
-      <b className="live">● {m.minute != null ? m.minute + "′" : "Live"}</b>
+      <b className="live">
+        ● {m.clock ?? (m.minute != null ? m.minute + "′" : "Live")}
+      </b>
     );
   if (m.status === "Upcoming")
     return m.start

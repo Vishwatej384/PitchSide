@@ -352,3 +352,79 @@ h3 {
     gap: 6px;
   }
 }
+.sports {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.sports button {
+  padding: 12px 16px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.sports button[aria-pressed="true"] {
+  border-color: var(--lime);
+}
+.sports span {
+  font-size: 21px;
+}
+.chase {
+  margin: -5px auto 20px;
+  font-weight: 600;
+}
+.chase small {
+  margin-bottom: 6px;
+}
+.score.cricket {
+  font-size: 16px;
+  margin-right: 2%;
+}
+.versus:has(.cricket) {
+  flex-wrap: wrap;
+  justify-content: space-around;
+}
+.versus:has(.cricket) > * {
+  width: 48%;
+}
+.versus:has(.cricket) > div {
+  order: 3;
+  width: 100%;
+  margin-top: 12px;
+}
+.versus .cricket {
+  font-size: 28px;
+  margin: 0;
+}
+.versus:has(.cricket) .live {
+  display: none;
+}
+.event b {
+  width: 44px;
+}
+@media (max-width: 650px) {
+  .sports {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .sports button {
+    padding: 10px 2px;
+    font-size: 12px;
+    flex-direction: column;
+  }
+  .row:has(.cricket) {
+    flex-wrap: wrap;
+    padding-left: 12px;
+  }
+  .row:has(.cricket) .clock {
+    width: 100%;
+    text-align: left;
+  }
+  .score.cricket {
+    font-size: 14px;
+  }
+  .versus strong {
+    font-size: 22px;
+  }
+}

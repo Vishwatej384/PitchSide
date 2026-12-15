@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { changes } from "./goals";
-const base = import.meta.env.VITE_API_URL || "http://localhost:3001";
+const base =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? "http://127.0.0.1:3001" : "http://localhost:3001");
 export function useFeed(mode, notify) {
   const [feed, set] = useState({});
   useEffect(() => {
