@@ -6,6 +6,7 @@ const provider=new FootballProvider()
 let last
 try{await db.init()}catch{console.warn('Database unavailable')}
 try{last=await restore();if(last)send({...last,warning:'Cached scores'})}catch{}
+if(!process.env.FOOTBALL_TOKEN){send({matches:[],warning:"Real feed needs FOOTBALL_TOKEN on the server."});return}
 async function poll(){
 try{
 last=await provider.snapshot()
