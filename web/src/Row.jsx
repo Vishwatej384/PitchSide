@@ -1,0 +1,8 @@
+import React from 'react'
+import {Star} from 'lucide-react'
+import {Team} from './Team'
+import {Clock} from './Clock'
+import {Score} from './Score'
+export function Row({match:m,select,active,saved,toggle}){
+return <article className={active?'active':''}><button className="row" onClick={select} aria-pressed={active}><span className="clock"><Clock match={m}/></span><span><small>{m.competition}</small><Team match={m} side={0}/><Team match={m} side={1}/></span><Score match={m}/></button><button aria-label={'Save '+m.home+' v '+m.away} aria-pressed={saved} onClick={toggle}><Star size={18} fill={saved?'currentColor':'none'}/></button></article>
+}
