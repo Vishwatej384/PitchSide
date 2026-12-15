@@ -19,7 +19,7 @@ const [id,select]=useState()
 const alerts=useAlerts()
 const feed=useFeed(demo?'demo':'real',alerts.notify)
 const rows=filter(feed.matches,tab,saved,query)
-const focus=rows.find(m=>m.id===id)||rows.find(m=>m.status==='Live')||rows[0]
+const focus=rows.find(m=>m.id===id)||rows[0]
 return <><Header demo={demo} toggle={()=>{switchDemo(!demo);set('All');search('')}} online={feed.online}/>
 <main><div className="title"><div><h1>Match centre</h1><p>{demo?'World Cup replays · 30× speed':'Data provided by football-data.org · Scores may be delayed'} {feed.updated&&'· Updated '+new Date(feed.updated).toLocaleTimeString()}</p></div><label><Search size={18}/><input type="search" value={query} onChange={e=>search(e.target.value)} placeholder="Search teams or competitions" aria-label="Search teams or competitions"/></label></div>
 {feed.warning&&<p role="status">{feed.warning}</p>}
