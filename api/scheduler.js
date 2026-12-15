@@ -1,6 +1,6 @@
 import { restore, persist } from "./store.js";
 import { db } from "./db.js";
-import { sources } from "./results.js";
+import { sources, catchUp } from "./results.js";
 
 export function merge(batches, now = Date.now()) {
   const unique = new Map();
@@ -28,7 +28,7 @@ export function merge(batches, now = Date.now()) {
         (Date.parse(a.start) - Date.parse(b.start)),
   );
 }
-export async function schedule(send) {
+export async function schedule(send, record = async () => {}) {
   const jobs = sources().map(([key, minutes, read]) => ({
     key,
     minutes,
@@ -40,6 +40,9 @@ export async function schedule(send) {
     await db.init();
     const last = await restore();
     if (last?.matches?.length) {
+      await record(last.matches).catch(() =>
+        console.warn("Archive unavailable"),
+      );
       for (const job of jobs)
         job.games = last.matches.filter((m) => m.batch === job.key);
       send({
@@ -84,10 +87,17 @@ export async function schedule(send) {
             ? "Some sources are unavailable. Check the timestamp on each match."
             : undefined,
       };
+      try {
+        await record(matches);
+      } catch {
+        data.warning =
+          "History update failed. Retrying during the next refresh.";
+      }
       send(data);
       await persist(data);
     }
     setTimeout(poll, 60000).unref();
   }
-  poll();
+  await poll();
+  await catchUp(record);
 }

@@ -157,7 +157,7 @@ export function recent(xml) {
     },
   );
 }
-export function sources() {
+export function sources(offsets = [0, 1, 2, -1, -2, -3, -4, -5]) {
   const list = [
     ["archive", 360, archive],
     [
@@ -189,7 +189,7 @@ export function sources() {
     ["Basketball", "basketball/nba"],
     ["Field hockey", "field-hockey/womens-college-field-hockey"],
   ]) {
-    for (const days of [0, 1, 2, -1, -2, -3, -4, -5]) {
+    for (const days of offsets) {
       const url =
         "https://site.api.espn.com/apis/site/v2/sports/" + path + "/scoreboard";
       list.push([
@@ -220,4 +220,21 @@ export function sources() {
         })),
     ]);
   return list;
+}
+
+// Fill short gaps after Render sleeps. Keep these fixtures out of the live snapshot.
+export async function catchUp(record) {
+  const jobs = sources([3, 4, 5, 6, 7]).filter(([key]) => key.includes("/"));
+  for (const [key, , read] of jobs) {
+    try {
+      const matches = await read();
+      await record(
+        matches
+          .filter((m) => m.status === "Finished")
+          .map((m) => ({ ...m, checked: Date.now() })),
+      );
+    } catch {
+      console.warn("Skipped unavailable history batch", key);
+    }
+  }
 }

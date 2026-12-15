@@ -1,3 +1,5 @@
+import { historyStore } from "./history.js";
+import { sql } from "./db.js";
 import { cards } from "./scorecards.js";
 import { existsSync } from "node:fs";
 import sirv from "sirv";
@@ -16,21 +18,38 @@ const feeds = {
 };
 const get = (mode) => (mode === "demo" ? feeds.demo : feeds.real);
 const auth = accounts();
+const history = historyStore(sql);
 const routes = handler(get);
 const assets = existsSync("web/dist/index.html")
   ? sirv("web/dist", { single: true, etag: true })
   : routes;
-const server = createServer((req, res) => {
+const server = createServer(async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   const path = req.url.split("?")[0];
-  if (path.startsWith("/scorecard/")) {
-    const card = cards.get(path.slice(11));
-    res.writeHead(card ? 200 : 404, {
-      "Content-Type": "application/json",
-      "Cache-Control": card ? "private, max-age=3600" : "no-store",
-    });
-    return res.end(JSON.stringify(card || null));
+  try {
+    if (path === "/history") {
+      const result = await history.list(
+        Object.fromEntries(new URLSearchParams(req.url.slice(9))),
+      );
+      res.writeHead(200, {
+        "Content-Type": "application/json",
+        "Cache-Control": "private, no-store",
+      });
+      return res.end(JSON.stringify(result));
+    }
+    if (path.startsWith("/scorecard/")) {
+      const id = path.slice(11);
+      const card = cards.get(id) ?? (await history.card(id));
+      res.writeHead(card ? 200 : 404, {
+        "Content-Type": "application/json",
+        "Cache-Control": card ? "private, max-age=3600" : "no-store",
+      });
+      return res.end(JSON.stringify(card || null));
+    }
+  } catch {
+    res.writeHead(503, { "Content-Type": "application/json" });
+    return res.end("null");
   }
   if (path.startsWith("/account/")) {
     if (!allowed(req.headers.origin)) {
@@ -43,7 +62,10 @@ const server = createServer((req, res) => {
   assets(req, res);
 });
 const broadcast = attach(server, get);
-schedule((data) => broadcast("real", (feeds.real = data)));
+schedule(
+  (data) => broadcast("real", (feeds.real = data)),
+  (matches) => history.record(matches, cards),
+);
 setInterval(
   () =>
     broadcast(
