@@ -1,8 +1,8 @@
 import postgres from "postgres";
-const sql = process.env.DATABASE_URL
+export const sql = process.env.DATABASE_URL
   ? postgres(process.env.DATABASE_URL, {
-      ssl: "require",
-      max: 1,
+      ssl: { rejectUnauthorized: true },
+      max: 3,
       idle_timeout: 10,
       connect_timeout: 5,
       prepare: false,

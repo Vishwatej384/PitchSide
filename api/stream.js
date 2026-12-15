@@ -24,9 +24,9 @@ export function attach(server, get) {
       socket.alive = true;
     });
     socket.mode =
-      new URLSearchParams(req.url.split("?")[1]).get("mode") === "real"
-        ? "real"
-        : "demo";
+      new URLSearchParams(req.url.split("?")[1]).get("mode") === "demo"
+        ? "demo"
+        : "real";
     socket.send(JSON.stringify(get(socket.mode)));
   });
   return (mode, data) => {
