@@ -3,11 +3,11 @@ services:
     name: pitchside-api
     runtime: node
     plan: free
-    buildCommand: npm ci
+    buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
         value: "24"
-      - key: WEB_ORIGIN
+      - key: DATABASE_URL
         sync: false

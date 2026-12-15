@@ -1,3 +1,7 @@
+import { existsSync } from "node:fs";
+import sirv from "sirv";
+import { accounts } from "./accounts.js";
+import { allowed } from "./origin.js";
 import { simulations } from "./sports.js";
 import { createServer } from "node:http";
 import { DemoProvider } from "./demo.js";
@@ -9,8 +13,26 @@ const feeds = {
   demo: { matches: [...demo.snapshot(), ...simulations()] },
   real: { matches: [], warning: "Connecting to provider…" },
 };
-const get = (mode) => (mode === "real" ? feeds.real : feeds.demo);
-const server = createServer(handler(get));
+const get = (mode) => (mode === "demo" ? feeds.demo : feeds.real);
+const auth = accounts();
+const routes = handler(get);
+const assets = existsSync("web/dist/index.html")
+  ? sirv("web/dist", { single: true, etag: true })
+  : routes;
+const server = createServer((req, res) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  const path = req.url.split("?")[0];
+  if (path.startsWith("/account/")) {
+    if (!allowed(req.headers.origin)) {
+      res.writeHead(403);
+      return res.end();
+    }
+    return auth(req, res, path.slice(9));
+  }
+  if (path === "/health" || path === "/matches") return routes(req, res);
+  assets(req, res);
+});
 const broadcast = attach(server, get);
 schedule((data) => broadcast("real", (feeds.real = data)));
 setInterval(
