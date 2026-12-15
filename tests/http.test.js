@@ -14,3 +14,4 @@ t.after(()=>server.close())
 return {url:'http://127.0.0.1:'+server.address().port,send}
 }
 test('Probe health without external credentials',{timeout:5000},async t=>{const {url}=await start(t);assert.equal((await (await fetch(url+'/health')).json()).status,'ok')})
+test('Reject requests from unknown browser origins',{timeout:5000},async t=>{const {url}=await start(t);assert.equal((await fetch(url+'/matches',{headers:{origin:'https://wrong.example'}})).status,403)})
