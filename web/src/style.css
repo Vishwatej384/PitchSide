@@ -545,3 +545,265 @@ h3 {
 section a {
   color: var(--lime);
 }
+body {
+  background:
+    radial-gradient(ellipse 75% 520px at 80% 0, #16302a, transparent), #090f0e;
+  background-repeat: no-repeat;
+}
+header {
+  background: #0c1513db;
+}
+.eyebrow,
+.day {
+  letter-spacing: 1.6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--lime);
+  font-weight: 700;
+}
+.eyebrow {
+  margin-bottom: 6px;
+}
+.title label {
+  background: #0d1715a6;
+}
+.sports button[aria-pressed="true"] {
+  background: linear-gradient(transparent, #b3f9630c);
+}
+.grid aside {
+  width: 44%;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  scrollbar-color: #496457 #101916;
+  scrollbar-width: thin;
+}
+article {
+  background: #111b19;
+  border-radius: 15px;
+  transition: border-color 0.2s;
+}
+article:hover {
+  border-color: #6c8b7c;
+}
+article.active {
+  background: linear-gradient(100deg, #233429, #15201c);
+  box-shadow: inset 3px 0 var(--lime);
+}
+.badge,
+.versus .badge {
+  background: hsl(var(--tone) 35% 24%);
+  color: hsl(var(--tone) 75% 86%);
+  width: 32px;
+  min-width: 32px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  border: 1px solid #ffffff1a;
+  border-radius: 8px;
+}
+.versus .badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  font-size: 19px;
+  box-shadow: 0 6px 20px #08150e36;
+}
+.pitch {
+  background:
+    radial-gradient(ellipse at 50% 0, #36726044, transparent),
+    repeating-linear-gradient(
+      112deg,
+      #ffffff03 0px 44px,
+      transparent 44px 88px
+    ),
+    linear-gradient(120deg, #143b33, #122822);
+  border-bottom: 1px solid #355247;
+}
+.pitch[data-sport="Cricket"] {
+  background: radial-gradient(ellipse at 50% 10%, #266462, #102824 86%);
+}
+.pitch[data-sport="Basketball"] {
+  background: linear-gradient(145deg, #563a2a, #211d1b);
+}
+.pitch h3 {
+  justify-content: center;
+  margin: 10px auto;
+  font-size: 16px;
+}
+.versus {
+  margin: 16px 0 6px;
+}
+.result {
+  display: grid;
+  text-align: center;
+  margin: 0 10px;
+  gap: 5px;
+}
+.result small {
+  color: #b2d89c;
+  font-size: 11px;
+}
+.row .result .score {
+  margin: 0;
+}
+.clock {
+  font-variant-numeric: tabular-nums;
+}
+.day {
+  margin: 18px 0 12px;
+}
+.day:first-child {
+  margin-top: 4px;
+}
+.schedulebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: #142522;
+  border: 1px solid #284640;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin: 0 0 20px;
+}
+.schedulebar small {
+  margin-top: 5px;
+}
+select {
+  background: #0c1916;
+  border: 1px solid #436354;
+  color: #e4f5ed;
+  max-width: 100%;
+  padding: 12px;
+  font: inherit;
+  border-radius: 10px;
+}
+.fixture p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+.fixture h3 svg,
+.total b {
+  color: var(--lime);
+}
+.external {
+  display: block;
+  margin: 16px 0;
+  text-decoration: none;
+  font-size: 14px;
+}
+.external:hover {
+  text-decoration: underline;
+}
+.innings {
+  display: flex;
+  gap: 6px;
+}
+.innings button {
+  background: #20312a;
+  flex: 1;
+  padding: 9px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.innings [aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--lime);
+}
+.total {
+  margin: 16px auto;
+  color: #bbc9c2;
+  font-size: 14px;
+}
+.total b {
+  font-size: 18px;
+  margin-right: 8px;
+}
+table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+  margin: 0 0 24px;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  border-bottom: 1px solid #ffffff12;
+  padding: 11px 5px;
+  text-align: right;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+th {
+  background: #1b2b25;
+  color: #aec1b7;
+  font-size: 12px;
+}
+td small {
+  font-size: 11px;
+  margin-top: 4px;
+}
+.back {
+  display: none;
+}
+@media (max-width: 799px) {
+  .grid aside {
+    display: none;
+  }
+  .grid aside.opened {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    max-height: none;
+    width: 100%;
+    border-radius: 0;
+    overscroll-behavior: contain;
+  }
+  body:has(.opened) {
+    overflow: hidden;
+  }
+  .back {
+    display: block;
+    padding: 16px;
+    color: var(--lime);
+    background: #101c17;
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    text-align: left;
+  }
+  .result {
+    margin: 0 3px;
+  }
+  section {
+    padding: 18px 12px;
+  }
+  td,
+  th {
+    padding: 10px 3px;
+  }
+  .sports {
+    margin-bottom: 14px;
+  }
+  .filters button {
+    padding: 9px 10px;
+  }
+}
+.versus .score.cricket {
+  font-size: 28px;
+}
+.versus .badge {
+  font-size: 21px;
+}
+.row .badge.flag {
+  font-size: 17px;
+}
+.versus .badge.flag {
+  font-size: 29px;
+}

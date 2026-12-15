@@ -19,11 +19,15 @@ export function Row({ match: m, select, active, saved, toggle }) {
                 timeZone: m.start.length === 10 ? "UTC" : undefined,
               }) + " · "}
             {m.competition}
+            {m.source === "Cricbuzz" ? " · " + m.detail : ""}
           </small>
           <Team match={m} side={0} />
           <Team match={m} side={1} />
         </span>
-        <Score match={m} />
+        <span className="result">
+          <Score match={m} />
+          {(m.card || m.source === "Cricsheet") && <small>Scorecard</small>}
+        </span>
       </button>
       <button
         aria-label={"Save " + m.home + " v " + m.away}

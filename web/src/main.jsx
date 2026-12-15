@@ -38,13 +38,44 @@ function Dashboard({ account, navigate }) {
     if (account.user) account.run("saved", { saved: next });
     else store(next);
   }
-  const [tab, set] = useState("All");
+  const [tab, setTab] = useState("All");
+  const [series, selectSeries] = useState("");
+  const [mobile, open] = useState(false);
+  const close = () => open(false);
+  function set(next) {
+    setTab(next);
+    selectSeries("");
+    select(null);
+    close();
+  }
+  React.useEffect(() => {
+    if (!mobile) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobile]);
   const [query, search] = useState("");
   const [id, select] = useState();
   const alerts = useAlerts();
   const feed = useFeed(demo ? "demo" : "real", alerts.notify);
   const matches = feed.matches.filter((m) => (m.sport || "Football") === sport);
-  const rows = filter(matches, tab, saved, query);
+  const current =
+    ["Latest", "Live"].includes(tab) && !matches.some((m) => m.status === tab)
+      ? "All"
+      : tab;
+  const tournaments = [
+    ...new Set(
+      matches.filter((m) => m.status === "Upcoming").map((m) => m.competition),
+    ),
+  ];
+  const chosen =
+    current === "Upcoming" && tournaments.includes(series) ? series : "";
+  const rows = filter(matches, current, saved, query).filter(
+    (m) => !chosen || chosen === m.competition,
+  );
+
   const focus = rows.find((m) => m.id === id) || rows[0];
   return (
     <>
@@ -62,6 +93,13 @@ function Dashboard({ account, navigate }) {
       <main>
         <div className="title">
           <div>
+            <small className="eyebrow">
+              {new Date().toLocaleDateString(undefined, {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })}
+            </small>
             <h1>Match centre</h1>
             <p>
               {demo
@@ -79,7 +117,7 @@ function Dashboard({ account, navigate }) {
               type="search"
               value={query}
               onChange={(e) => search(e.target.value)}
-              placeholder="Search teams or competitions"
+              placeholder="Search teams, tours or venues"
               aria-label="Search teams or competitions"
             />
           </label>
@@ -108,28 +146,69 @@ function Dashboard({ account, navigate }) {
             </button>
           ))}
         </div>
-        <Filters matches={matches} value={tab} set={set} />
+        <Filters matches={matches} value={current} set={set} />
+        {current === "Upcoming" && !demo && (
+          <div className="schedulebar">
+            <div>
+              <b>Upcoming matches</b>
+              <small>
+                Times shown in{" "}
+                {Intl.DateTimeFormat()
+                  .resolvedOptions()
+                  .timeZone.replaceAll("_", " ")}
+              </small>
+            </div>
+            <select
+              aria-label="Filter schedule"
+              value={chosen}
+              onChange={(e) => {
+                selectSeries(e.target.value);
+                select(null);
+              }}
+            >
+              <option value="">
+                All {sport === "Cricket" ? "tours & series" : "competitions"}
+              </option>
+              {tournaments.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </div>
+        )}
         <div className="grid">
           <div>
-            {rows.map((m) => (
-              <Row
-                key={m.id}
-                match={m}
-                active={focus === m}
-                select={() => {
-                  select(m.id);
-                  if (innerWidth < 800)
-                    document.getElementById("details")?.scrollIntoView();
-                }}
-                saved={saved.includes(m.id)}
-                toggle={() =>
-                  save(
-                    saved.includes(m.id)
-                      ? saved.filter((i) => i !== m.id)
-                      : [...saved, m.id],
-                  )
-                }
-              />
+            {rows.map((m, index) => (
+              <React.Fragment key={m.id}>
+                {current === "Upcoming" &&
+                  m.start &&
+                  new Date(m.start).toDateString() !==
+                    new Date(rows[index - 1]?.start).toDateString() && (
+                    <h3 className="day">
+                      {new Date(m.start).toLocaleDateString(undefined, {
+                        weekday: "long",
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </h3>
+                  )}
+                <Row
+                  key={m.id}
+                  match={m}
+                  active={focus === m}
+                  select={() => {
+                    select(m.id);
+                    if (innerWidth < 800) open(true);
+                  }}
+                  saved={saved.includes(m.id)}
+                  toggle={() =>
+                    save(
+                      saved.includes(m.id)
+                        ? saved.filter((i) => i !== m.id)
+                        : [...saved, m.id],
+                    )
+                  }
+                />
+              </React.Fragment>
             ))}
             {!rows.length && (
               <p>
@@ -145,6 +224,9 @@ function Dashboard({ account, navigate }) {
           </div>
           {focus && (
             <Detail
+              key={focus.id}
+              mobile={mobile}
+              close={close}
               match={focus}
               alerts={alerts.ids.includes(focus.id)}
               toggle={() => alerts.toggle(focus.id)}

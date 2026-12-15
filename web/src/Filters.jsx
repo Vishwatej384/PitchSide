@@ -6,7 +6,7 @@ export function Filters({ value, set, matches }) {
       {[
         "All",
         ...(matches.some((m) => m.status === "Latest") ? ["Latest"] : []),
-        "Live",
+        ...(matches.some((m) => m.status === "Live") ? ["Live"] : []),
         "Upcoming",
         "Finished",
         "Saved",
@@ -14,7 +14,8 @@ export function Filters({ value, set, matches }) {
         <button key={v} aria-pressed={value === v} onClick={() => set(v)}>
           {v === "Saved" && <Star size={14} />}
           {v}
-          {v === "Live" && " " + matches.filter((m) => m.status === v).length}
+          {["Live", "Upcoming"].includes(v) &&
+            " " + matches.filter((m) => m.status === v).length}
         </button>
       ))}
     </div>

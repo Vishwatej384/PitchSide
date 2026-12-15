@@ -1,9 +1,13 @@
+import { Scorecard } from "./Scorecard";
+import { Schedule } from "./Schedule";
 import React from "react";
 import { Activity } from "lucide-react";
 export function Timeline({ match: m }) {
+  if (m.source && m.status === "Upcoming") return <Schedule match={m} />;
   if (m.source)
     return (
       <section>
+        <Scorecard match={m} />
         <h3>Match information</h3>
         <p>
           {m.start.length === 10 ? m.start : new Date(m.start).toLocaleString()}

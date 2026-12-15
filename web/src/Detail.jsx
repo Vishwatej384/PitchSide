@@ -5,11 +5,17 @@ import { Team } from "./Team";
 import { Clock } from "./Clock";
 import { Score } from "./Score";
 import { Timeline } from "./Timeline";
-export function Detail({ match: m, alerts, toggle }) {
+export function Detail({ match: m, alerts, toggle, mobile, close }) {
   return (
-    <aside id="details">
-      <div className="pitch">
+    <aside id="details" className={mobile ? "opened" : ""}>
+      {mobile && (
+        <button className="back" onClick={close}>
+          ← Back to matches
+        </button>
+      )}
+      <div className="pitch" data-sport={m.sport}>
         <small>{m.competition}</small>
+        {m.source === "Cricbuzz" && <h3>{m.detail}</h3>}
         <div className="versus">
           <Team match={m} side={0} />
           <div>
@@ -26,7 +32,7 @@ export function Detail({ match: m, alerts, toggle }) {
             {m.summary}
           </div>
         )}
-        {!["Finished", "Cached"].includes(m.status) && (
+        {["Latest", "Live"].includes(m.status) && (
           <button aria-pressed={alerts} onClick={toggle}>
             {alerts ? <BellRing size={16} /> : <Bell size={16} />}
             {action(m)} alerts {alerts ? "on" : "off"}
