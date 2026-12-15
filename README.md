@@ -1,10 +1,10 @@
 # PitchSide
 
-A multi-sport scoreboard built with React, Vite, Node 24 and WebSockets. Demo mode works without accounts, API keys or a database.
+Follow recent results on a phone or computer. Real scores open by default. Each match shows its source and last check. Select a sport, search for a team, or use Finished for confirmed results. Switch on Demo mode for simulated finishes and historical football replays.
 
 ## Run locally
 
-Install Node.js 24 and Git, then run the following in a terminal.
+Use a current Node.js 24 release and Git. In a new terminal run
 
 ```sh
 git clone https://github.com/Vishwatej384/PitchSide.git
@@ -13,30 +13,27 @@ npm ci
 npm run play
 ```
 
-For an existing checkout, run `git pull --ff-only` instead of cloning. Leave the terminal open. Press Ctrl+C to stop the site and API. For separate processes use `npm start` and `npm run dev` in two terminals.
+Open http://127.0.0.1:5173 and keep the terminal running. If you already cloned, run `git pull --ff-only` from PitchSide, then `npm ci` and `npm run play`. Stop with Ctrl+C. The API uses port 3001. Local accounts use an ignored pitchside.sqlite file. No API key is required for the main feeds.
 
-In Demo mode, choose Football for historical replays or Cricket, Basketball and Field hockey for simulated finishes. Cricket starts with 18 balls remaining. The second team is chasing. Scores show runs/wickets. The digit after the decimal counts balls in the current over. Enable alerts for boundaries and wickets, basketball points or goals. These simulations are fictional and make no external requests. Turning off Demo mode selects real football only.
- Open http://127.0.0.1:5173. Run `npm test` for the Node suite and `npm run build` for a static build.
+Run `npm test` for the suite. To check the production bundle, stop the dev server and run `npm run build` followed by `npm start`. Open http://127.0.0.1:3001.
 
-Select a fixture to see its goals. Stars save fixtures in this browser. Turn on Goal alerts to get in-page updates and optionally allow desktop notifications. Keep the page open. Alerts follow match IDs across replay loops. Preferences stay on this device.
+## Publish a free public instance
 
-In football replays, every two seconds advances one football minute. Six World Cup matches loop every 320 seconds on a shared wall clock. The data in api/records.js is a manual transcription of historical goal sequences with synthetic offsets and a common end after minute 94. No video, breaks or exact stoppage-time simulation is included.
+1. Create a [Neon Free project](https://console.neon.tech/). Under Connect, enable pooling and copy the Postgres connection URL. Use a dedicated database with permission to create tables.
+2. [Deploy the repository on Render](https://render.com/deploy?repo=https://github.com/Vishwatej384/PitchSide). Select the Free web service from render.yaml. Paste the connection URL in the secret DATABASE_URL field. Keep paid upgrades disabled. No worker, disk, separate frontend host or paid API is required.
+3. Use the assigned HTTPS URL. Check /health, then /signup, save a match and sign in at /login from a second device. Share the HTTPS home page. Render sets RENDER_EXTERNAL_URL for the origin check. Add custom HTTPS origins to WEB_ORIGIN as a comma-separated list without trailing slashes if needed.
 
-## Deploy for free
+The same Render instance serves the UI, session endpoints, WebSocket and polling worker. This keeps browser cookies first-party across devices. A separate Vercel static deployment alone cannot provide login. Do not expose DATABASE_URL, FOOTBALL_TOKEN or Upstash secrets in client variables. The production server requires Postgres. Tables are created automatically. Passwords use salted scrypt. Session tokens are hashed in storage and expire after seven days. HTTPS cookies are Secure, HttpOnly and SameSite=Lax. Email ownership verification and password recovery are not implemented. Use a unique password.
 
-Use personal, noncommercial Vercel Hobby and free plans only. Keep paid upgrades and usage billing disabled. Free quotas can suspend service.
+Free hosting may suspend idle processes or limit usage. Initial load can take a minute or longer after sleep. Polling stops while asleep and resumes on wake. A free monitor can GET /health for process status. Frequent checks may consume free hours. The feed reconnects automatically. Notifications require an open page and stay local to the device. Guest stars stay local. Signed-in stars sync on login and reload. Only IDs still covered by the current feed appear under Saved.
 
-1. Create a Render Blueprint from this repository with render.yaml. Use the free instance. Set WEB_ORIGIN to the expected Vercel origin, then update it once the actual URL is known. Copy the Render HTTPS URL.
-2. Import the root into Vercel Hobby. Set VITE_API_URL to that Render URL without a trailing slash and deploy. Only this setting belongs in the client. Changes require a rebuild.
-3. Set Render WEB_ORIGIN to the exact Vercel HTTPS origin without a trailing slash. Separate additional trusted origins with commas, no spaces. Restart the service. Verify /health and the Connected indicator.
-4. Optionally add the server secrets below in Render. Never commit .env files. The demo is the initial setting for new browsers.
+## Sources and limitations
 
-Render free services can sleep after idle periods. The first request may take a minute or longer. The API worker pauses with the process. Reconnects back off to 15 seconds and try HTTP snapshots. Replays resume at the current wall-clock position. Missed notifications are not queued. A free monitor can GET /health for HTTP 200 and JSON status ok. This checks process availability only. Frequent probes can consume free hours or prevent sleep.
+- Football uses [ESPN](https://www.espn.com/soccer/scoreboard) Premier League and La Liga boards. Set FOOTBALL_TOKEN on the server to add [football-data.org](https://www.football-data.org/) daily scores, which may overlap. The free plan includes 12 competitions and delayed scores. The worker makes at most one request per minute under the 10/minute limit.
+- Basketball uses the ESPN NBA board. Field hockey covers NCAA women's matches, which can be sparse out of season. Current boards refresh about every five minutes with two previous days checked periodically.
+- Cricket uses the [ESPNcricinfo score feed](https://static.cricinfo.com/rss/livescores.xml) every three minutes. Latest is a score report with unconfirmed match status. Its date is the feed publication time. Finished results come from [Cricsheet](https://cricsheet.org/downloads/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). PitchSide calculates totals and wickets from deliveries for up to 40 recently added two-innings games every six hours. Multi-innings matches and super overs are excluded.
+- Availability and latency depend on the sources. ESPN endpoints are unofficial and may change. Check provider redistribution terms before public or commercial use. Missing data never triggers simulated scores. The separate Demo switch offers 30× historical World Cup football goal sequences and fictional cricket, basketball and hockey finishes.
 
-## Optional real data
+## Storage and usage
 
-Copy .env.example to .env locally. Set FOOTBALL_TOKEN to a football-data.org free API token. The free plan has delayed scores, 12 competitions and a 10 requests/minute limit. One worker requests today's UTC matches once per minute across available competitions. No per-viewer provider calls. The real view labels delayed data and shows the last successful update. Scorer details are demo-only.
-
-Set DATABASE_URL to a Neon Free pooled Postgres URL with TLS and table creation rights. The server creates pitchside_feed and upserts one latest snapshot. Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN from Upstash Free. Both storage services are optional.
-
-The single process fans out one JSON batch per feed update through an in-memory publisher. No Redis subscriptions, polling from clients to Redis or demo storage writes. The normal Redis load is one startup GET and at most 1,440 SETs/day. A 15-second command gate limits a continuously running process to 5,760/day. Repeated restarts reset that gate. Failures open a one-hour cooldown and restore reads fall back to Neon. Live snapshots remain in memory. Run one replica only.
+Run one replica. A shared scheduler fetches data independently of viewer count. Each WebSocket update batches the whole board. Optional UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN enable a startup cache read and one write per poll batch. A 15-second gate caps normal single-process usage at 5,760 commands/day and failures trigger an hour cooldown. Restarts reset the gate. Neon stores one latest snapshot and provides direct fallback reads. The account and session tables use the same TLS Postgres pool independently of Redis.
