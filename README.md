@@ -37,3 +37,9 @@ Free hosting may suspend idle processes or limit usage. Initial load can take a 
 ## Storage and usage
 
 Run one replica. A shared scheduler fetches data independently of viewer count. Each WebSocket update batches the whole board. Optional UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN enable a startup cache read and one write per poll batch. A 15-second gate caps normal single-process usage at 5,760 commands/day and failures trigger an hour cooldown. Restarts reset the gate. Neon stores one latest snapshot and provides direct fallback reads. The account and session tables use the same TLS Postgres pool independently of Redis.
+
+## Schedules and scorecards
+
+Select **Cricket → Upcoming** to filter the [Cricbuzz international schedule](https://www.cricbuzz.com/cricket-schedule/upcoming-series/international) by tour. Match times use the browser time zone. Calendar links open a draft one-hour start reminder. Scheduled matches leave this list at kickoff. They only receive live status when a score provider confirms play. The Live filter hides when no selected-sport matches are marked live. ESPN boards check up to five days ahead. Schedule sources refresh about every three hours and fixtures can change.
+
+Select **Cricket → Finished** and switch innings to see batting, bowling and extras calculated from Cricsheet. The server keeps the detailed cards in memory and serves them on demand at /scorecard/{match-id}. They may be temporarily unavailable while the archive reloads after a cold start. Latest reports link to ESPNcricinfo. ESPN results include quarter totals, goals and team statistics where supplied. These public feeds require no paid API key, and availability is not guaranteed.
