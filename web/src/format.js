@@ -4,9 +4,11 @@ export function scoreline(m) {
     .join(" – ");
 }
 export function action(m) {
-  return m.wickets
-    ? "Boundary & wicket"
-    : m.sport === "Basketball"
-      ? "Point"
-      : "Goal";
+  return m.source && m.wickets
+    ? "Score"
+    : m.wickets
+      ? "Boundary & wicket"
+      : m.sport === "Basketball"
+        ? "Point"
+        : "Goal";
 }

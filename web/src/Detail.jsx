@@ -26,10 +26,12 @@ export function Detail({ match: m, alerts, toggle }) {
             {m.summary}
           </div>
         )}
-        <button aria-pressed={alerts} onClick={toggle}>
-          {alerts ? <BellRing size={16} /> : <Bell size={16} />}
-          {action(m)} alerts {alerts ? "on" : "off"}
-        </button>
+        {!["Finished", "Cached"].includes(m.status) && (
+          <button aria-pressed={alerts} onClick={toggle}>
+            {alerts ? <BellRing size={16} /> : <Bell size={16} />}
+            {action(m)} alerts {alerts ? "on" : "off"}
+          </button>
+        )}
       </div>
       <Timeline match={m} />
     </aside>

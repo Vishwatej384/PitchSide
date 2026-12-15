@@ -11,7 +11,15 @@ export function Row({ match: m, select, active, saved, toggle }) {
           <Clock match={m} />
         </span>
         <span>
-          <small>{m.competition}</small>
+          <small>
+            {m.start &&
+              new Date(m.start).toLocaleDateString(undefined, {
+                month: "short",
+                day: "numeric",
+                timeZone: m.start.length === 10 ? "UTC" : undefined,
+              }) + " · "}
+            {m.competition}
+          </small>
           <Team match={m} side={0} />
           <Team match={m} side={1} />
         </span>

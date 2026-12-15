@@ -428,3 +428,117 @@ h3 {
     font-size: 22px;
   }
 }
+.authlinks {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.primary {
+  background: var(--lime);
+  color: #142110;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: bold;
+}
+.primary:hover {
+  background: white;
+  color: #142110;
+}
+.account {
+  max-width: 420px;
+  margin: 6vh auto;
+}
+.account form {
+  background: #131c19;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  margin-top: 24px;
+  padding: 28px;
+}
+.account h1 {
+  margin-top: 16px;
+  font-size: 34px;
+}
+.account label {
+  display: block;
+  padding: 0;
+  border: none;
+  margin: 20px 0 6px;
+}
+.account input {
+  display: block;
+  width: 100%;
+  border: 1px solid #47544c;
+  border-radius: 10px;
+  padding: 13px;
+  background: #0a100f;
+  margin-top: 8px;
+  font-size: 16px;
+}
+.account form button {
+  width: 100%;
+  margin-top: 20px;
+}
+[role="alert"] {
+  color: #ffbca9;
+}
+.row > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.row .clock {
+  flex-shrink: 0;
+}
+.row .score {
+  margin-left: 10px;
+}
+.versus:has(.score) {
+  flex-wrap: wrap;
+  justify-content: space-around;
+}
+.versus:has(.score) > * {
+  width: 47%;
+}
+.versus:has(.score) > div {
+  order: 3;
+  width: 100%;
+  margin-top: 12px;
+}
+@media (max-width: 799px) {
+  nav {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 12px 0;
+    gap: 8px;
+  }
+  .authlinks {
+    margin-left: auto;
+  }
+  .authlinks button {
+    margin: 0;
+    font-size: 13px;
+  }
+  .row:has(.cricket) > span:nth-child(2) {
+    flex-basis: 48%;
+  }
+}
+
+.filters {
+  flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  nav .authlinks {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .row .clock {
+    overflow-wrap: anywhere;
+  }
+  .row .score {
+    margin-right: 0;
+  }
+  .row .team {
+    font-size: 13px;
+  }
+}

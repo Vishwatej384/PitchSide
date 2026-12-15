@@ -1,6 +1,6 @@
 import React from "react";
 import { Radio } from "lucide-react";
-export function Header({ demo, toggle, online }) {
+export function Header({ demo, toggle, online, account, navigate }) {
   return (
     <header>
       <nav>
@@ -14,6 +14,24 @@ export function Header({ demo, toggle, online }) {
           Demo mode
           <i />
         </button>
+        <div className="authlinks">
+          {account.user ? (
+            <button
+              title={account.user.email}
+              disabled={account.busy}
+              onClick={() => account.run("logout", {})}
+            >
+              Log out
+            </button>
+          ) : (
+            <>
+              <button onClick={() => navigate("login")}>Log in</button>
+              <button className="primary" onClick={() => navigate("signup")}>
+                Sign up
+              </button>
+            </>
+          )}
+        </div>
       </nav>
     </header>
   );

@@ -1,6 +1,19 @@
 import React from "react";
 import { Activity } from "lucide-react";
 export function Timeline({ match: m }) {
+  if (m.source)
+    return (
+      <section>
+        <h3>Match information</h3>
+        <p>
+          {m.start.length === 10 ? m.start : new Date(m.start).toLocaleString()}
+        </p>
+        {m.venue && <p>{m.venue}</p>}
+        <h4>{m.detail || m.status}</h4>
+        <small>Source · {m.source}</small>
+        <small>Checked {new Date(m.checked).toLocaleString()}</small>
+      </section>
+    );
   return (
     <section>
       <h3>
