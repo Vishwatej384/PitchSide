@@ -11,6 +11,16 @@ export function Timeline({ match: m }) {
         {m.venue && <p>{m.venue}</p>}
         <h4>{m.detail || m.status}</h4>
         <small>Source · {m.source}</small>
+        {m.source === "Cricsheet" && (
+          <small>
+            Contains <a href="https://cricsheet.org/">Cricsheet</a> data under
+            the{" "}
+            <a href="https://opendatacommons.org/licenses/by/1-0/">
+              Open Data Commons Attribution License
+            </a>
+            .
+          </small>
+        )}
         <small>Checked {new Date(m.checked).toLocaleString()}</small>
       </section>
     );

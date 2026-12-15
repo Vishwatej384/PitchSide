@@ -542,3 +542,6 @@ h3 {
     font-size: 13px;
   }
 }
+section a {
+  color: var(--lime);
+}
